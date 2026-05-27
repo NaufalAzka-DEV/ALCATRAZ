@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ALCATRAZ | SMART CITY COMMAND</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============================================================
+       SIDEBAR
+       ============================================================ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon">⬡</div>
+        <span class="logo-name">ALCATRAZ</span>
+      </div>
+      <div class="logo-sub">Smart City Command</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+
+      <button class="nav-item active" onclick="nav('dashboard', this)">
+        <span class="nav-icon">◈</span>
+        <span class="nav-label">Dashboard</span>
+        <span class="nav-badge" id="badgeActive">0</span>
+      </button>
+
+      <button class="nav-item" onclick="nav('report', this)">
+        <span class="nav-icon">⊕</span>
+        <span class="nav-label">Laporkan</span>
+      </button>
+
+      <button class="nav-item" onclick="nav('history', this)">
+        <span class="nav-icon">◷</span>
+        <span class="nav-label">History Log</span>
+      </button>
+
+      <button class="nav-item" onclick="nav('agencies', this)">
+        <span class="nav-icon">◫</span>
+        <span class="nav-label">Instansi DB</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sys-status">
+        <div class="sys-dot"></div>
+        <span class="sys-label">SYSTEM ONLINE</span>
+      </div>
+      <div class="sys-clock" id="sidebarClock">--:--:--</div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       MAIN WRAPPER
+       ============================================================ -->
+  <div class="main-wrapper">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span class="bc-root">SYSTEM</span>
+        <span class="bc-sep">/</span>
+        <span class="bc-page" id="bcPage">DASHBOARD</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-stat">
+          <span class="ts-label">Active</span>
+          <span class="ts-val critical" id="topActive">0</span>
+        </div>
+        <div class="topbar-divider"></div>
+        <div class="topbar-stat">
+          <span class="ts-label">Resolved</span>
+          <span class="ts-val ok" id="topResolved">0</span>
+        </div>
+        <div class="topbar-divider"></div>
+        <div class="topbar-stat">
+          <span class="ts-label">Queue</span>
+          <span class="ts-val warning" id="topQueue">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- PAGE CONTAINER -->
+    <div class="page-container">
+
+      <!-- ============================================================
+           DASHBOARD PAGE
+           ============================================================ -->
+      <section id="page-dashboard" class="page active">
+
+        <!-- KPI Row -->
+        <div class="kpi-row">
+          <div class="kpi-card c-blue">
+            <div class="kpi-icon blue">⬡</div>
+            <div>
+              <div class="kpi-val blue" id="kpiTotal">0</div>
+              <div class="kpi-label">Total Incidents</div>
+            </div>
+          </div>
+          <div class="kpi-card c-red">
+            <div class="kpi-icon red">⚡</div>
+            <div>
+              <div class="kpi-val red" id="kpiActive">0</div>
+              <div class="kpi-label">Active Threats</div>
+            </div>
+          </div>
+          <div class="kpi-card c-green">
+            <div class="kpi-icon green">✓</div>
+            <div>
+              <div class="kpi-val green" id="kpiResolved">0</div>
+              <div class="kpi-label">Resolved</div>
+            </div>
+          </div>
+          <div class="kpi-card c-orange">
+            <div class="kpi-icon orange">◎</div>
+            <div>
+              <div class="kpi-val orange" id="kpiQueue">0</div>
+              <div class="kpi-label">In Queue</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dash Layout -->
+        <div class="dash-layout">
+
+          <!-- LIVE FEED -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-dot"></div>
+                <span class="card-title">Live Response Feed</span>
+              </div>
+              <div class="card-body">
+                <div class="incident-feed" id="feedList">
+                  <div class="empty-state">
+                    <span class="empty-state-icon">◈</span>
+                    No active threats detected
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- AUTO QUEUE -->
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Auto-Queue Monitor</span>
+              </div>
+              <div class="queue-panel" id="autoQueue">
+                <div class="empty-state" style="padding: 24px;">Queue Clear</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ============================================================
+           REPORT PAGE
+           ============================================================ -->
+      <section id="page-report" class="page">
+        <div class="form-center-wrap">
+          <div class="page-head">
+            <div class="page-title">Laporkan Insiden</div>
+            <div class="page-desc">Kirim laporan darurat ke sistem command</div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+
+              <div class="field-group">
+                <label class="field-label">Lokasi Kejadian</label>
+                <input type="text" id="loc" class="field-input" placeholder="Masukkan lokasi...">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Jenis Insiden</label>
+                <select id="type" class="field-input">
+                  <option value="Medical Emergency">🏥 Medical Emergency</option>
+                  <option value="Fire Incident">🔥 Fire Incident</option>
+                  <option value="Social Riot">👮 Social Riot</option>
+                  <option value="Natural Disaster">🌊 Natural Disaster</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Prioritas</label>
+                <div class="prio-row" id="prioRow">
+                  <div class="prio-tile p1 active" onclick="setPrio(1, this)">
+                    <span class="pt-num">1</span>
+                    <span class="pt-lbl">Low</span>
+                  </div>
+                  <div class="prio-tile p2" onclick="setPrio(2, this)">
+                    <span class="pt-num">2</span>
+                    <span class="pt-lbl">Minor</span>
+                  </div>
+                  <div class="prio-tile p3" onclick="setPrio(3, this)">
+                    <span class="pt-num">3</span>
+                    <span class="pt-lbl">Moderate</span>
+                  </div>
+                  <div class="prio-tile p4" onclick="setPrio(4, this)">
+                    <span class="pt-num">4</span>
+                    <span class="pt-lbl">High</span>
+                  </div>
+                  <div class="prio-tile p5" onclick="setPrio(5, this)">
+                    <span class="pt-num">5</span>
+                    <span class="pt-lbl">Critical</span>
+                  </div>
+                </div>
+                <input type="hidden" id="prio" value="1">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">Deskripsi Kejadian</label>
+                <textarea id="desc" class="field-input field-textarea" placeholder="Jelaskan situasi secara singkat..."></textarea>
+              </div>
+
+              <button class="submit-btn" onclick="sendReport()">
+                ⚡ BROADCAST EMERGENCY SIGNAL
+              </button>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           HISTORY PAGE
+           ============================================================ -->
+      <section id="page-history" class="page">
+        <div class="page-head">
+          <div class="page-title">History Log</div>
+          <div class="page-desc">Semua insiden yang telah diselesaikan</div>
+        </div>
+        <div class="card">
+          <div class="card-body p0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID Insiden</th>
+                  <th>Tipe</th>
+                  <th>Lokasi</th>
+                  <th>Prioritas</th>
+                  <th>Waktu</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyList"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           AGENCIES PAGE
+           ============================================================ -->
+      <section id="page-agencies" class="page">
+        <div class="page-head">
+          <div class="page-title">Instansi Database</div>
+          <div class="page-desc">Status dan informasi semua instansi terkait</div>
+        </div>
+        <div class="agency-grid" id="agencyStats"></div>
+      </section>
+
+    </div><!-- end page-container -->
+  </div><!-- end main-wrapper -->
+</div><!-- end app-shell -->
+
+<!-- ============================================================
+     MODAL
+     ============================================================ -->
+<div id="infoModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // STATE
+  // ============================================================
+  let agencyCache = {};
+  let selectedPrio = 1;
+  const DISPATCH_TOTAL = 30; // seconds, must match backend
+
+  // ============================================================
+  // CLOCK
+  // ============================================================
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('sidebarClock').textContent =
+      now.toLocaleTimeString('id-ID', { hour12: false });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // ============================================================
+  // NAV
+  // ============================================================
+  function nav(page, el) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+    el.classList.add('active');
+    document.getElementById('bcPage').textContent = page.toUpperCase();
+    if (page === 'agencies') loadAgencyStats();
+    else loadData();
+  }
+
+  // ============================================================
+  // PRIORITY SELECTOR
+  // ============================================================
+  function setPrio(val, el) {
+    selectedPrio = val;
+    document.getElementById('prio').value = val;
+    document.querySelectorAll('.prio-tile').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ============================================================
+  // SEND REPORT
+  // ============================================================
+  async function sendReport() {
+    const loc  = document.getElementById('loc').value.trim();
+    const type = document.getElementById('type').value;
+    const desc = document.getElementById('desc').value.trim();
+
+    if (!loc) { alert('Masukkan lokasi kejadian'); return; }
+
+    const btn = document.querySelector('.submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+      await fetch('/api/incidents/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ location: loc, type, priority: selectedPrio, description: desc })
+      });
+
+      // Reset form
+      document.getElementById('loc').value = '';
+      document.getElementById('desc').value = '';
+
+      // Go to dashboard
+      nav('dashboard', document.querySelectorAll('.nav-item')[0]);
+    } catch (e) {
+      alert('Gagal mengirim laporan');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '⚡ BROADCAST EMERGENCY SIGNAL';
+    }
+  }
+
+  // ============================================================
+  // LOAD DATA
+  // ============================================================
+  async function loadData() {
+    try {
+      // Load system stats
+      const sysRes = await fetch('/api/system/status');
+      const sys = await sysRes.json();
+
+      document.getElementById('kpiTotal').textContent    = sys.total;
+      document.getElementById('kpiActive').textContent   = sys.active;
+      document.getElementById('kpiResolved').textContent = sys.resolved;
+      document.getElementById('kpiQueue').textContent    = sys.queued;
+
+      document.getElementById('topActive').textContent   = sys.active;
+      document.getElementById('topResolved').textContent = sys.resolved;
+      document.getElementById('topQueue').textContent    = sys.queued;
+
+      const badge = document.getElementById('badgeActive');
+      badge.textContent = sys.active;
+      badge.style.display = sys.active > 0 ? '' : 'none';
+
+      // Load active incidents
+      const activeRes = await fetch('/api/incidents/active');
+      const active = await activeRes.json();
+
+      const feedEl = document.getElementById('feedList');
+      if (active.length === 0) {
+        feedEl.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-state-icon">◈</span>
+            No active threats detected
+          </div>`;
+      } else {
+        feedEl.innerHTML = active.map(i => renderIncidentCard(i)).join('');
+        // Start countdown ticks
+        startCountdowns();
+      }
+
+      // Load queue
+      const queueRes = await fetch('/api/incidents/queue_list');
+      const queue = await queueRes.json();
+      const queueEl = document.getElementById('autoQueue');
+
+      if (queue.length === 0) {
+        queueEl.innerHTML = `<div class="empty-state" style="padding:24px;">Queue Clear</div>`;
+      } else {
+        queueEl.innerHTML = queue.map((q, idx) => `
+          <div class="queue-item">
+            <span class="q-rank">#${idx + 1}</span>
+            <div class="q-bar p${q.prio}"></div>
+            <div class="q-info">
+              <span class="q-type">${q.type}</span>
+              <div class="q-id">${q.id}</div>
+            </div>
+            <span class="prio-chip p${q.prio}">P${q.prio}</span>
+          </div>`).join('');
+      }
+
+      // Load history
+      const histRes = await fetch('/api/incidents/history');
+      const hist = await histRes.json();
+      document.getElementById('historyList').innerHTML = hist.length
+        ? hist.map(i => `
+          <tr>
+            <td class="mono" style="font-size:11px; color:var(--text3)">${i.id}</td>
+            <td>${i.type}</td>
+            <td style="color:var(--text2); font-size:12px">${i.loc}</td>
+            <td><span class="prio-chip p${i.prio}">P${i.prio}</span></td>
+            <td class="mono" style="font-size:11px; color:var(--text3)">${i.time}</td>
+            <td style="color:var(--green); font-family:var(--f-mono); font-size:11px">✓ RESOLVED</td>
+          </tr>`).join('')
+        : `<tr><td colspan="6" class="empty-state">No history yet</td></tr>`;
+
+    } catch (e) {
+      console.error('loadData error:', e);
+    }
+  }
+
+  // ============================================================
+  // RENDER INCIDENT CARD
+  // ============================================================
+  function renderIncidentCard(i) {
+    const statusClass = i.status === 'HANDLING' ? 'handling'
+                      : i.status === 'DISPATCHING' ? 'dispatching'
+                      : 'queued';
+
+    let dispatchBar = '';
+    if (i.status === 'DISPATCHING' && i.dispatch_countdown !== null) {
+      const pct = Math.min(100, ((DISPATCH_TOTAL - i.dispatch_countdown) / DISPATCH_TOTAL) * 100);
+      dispatchBar = `
+        <div class="dispatch-bar-wrap" data-id="${i.id}" data-remaining="${i.dispatch_countdown}">
+          <div class="dispatch-label">
+            <span>⏳ Auto-Promote to HANDLING</span>
+            <span class="countdown-text">${i.dispatch_countdown}s</span>
+          </div>
+          <div class="dispatch-bar">
+            <div class="dispatch-fill" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <div class="incident-card status-${statusClass}" id="card-${i.id}">
+        <div class="inc-header">
+          <span class="inc-id">${i.id}</span>
+          <span class="prio-chip p${i.prio}">P${i.prio}</span>
+          <span class="status-badge ${statusClass}">${i.status}</span>
+        </div>
+        <div class="inc-body">
+          <div class="inc-type">${i.type}</div>
+          ${i.desc ? `<div class="inc-desc">"${i.desc}"</div>` : ''}
+          ${dispatchBar}
+          <div class="inc-meta">
+            <span>📍 ${i.loc}</span>
+            <span>📞 ${i.contact}</span>
+            <span>⏱ ETA: ${i.eta}</span>
+          </div>
+          <div class="inc-dbinfo"><strong>DB:</strong> ${i.db_info}</div>
+          <div class="inc-footer">
+            <button class="tbl-btn resolve" onclick="resolve('${i.id}')">✓ Mark Resolved</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ============================================================
+  // CLIENT-SIDE COUNTDOWN TICKS
+  // ============================================================
+  let countdownInterval = null;
+
+  function startCountdowns() {
+    if (countdownInterval) clearInterval(countdownInterval);
+
+    countdownInterval = setInterval(() => {
+      const bars = document.querySelectorAll('.dispatch-bar-wrap[data-remaining]');
+      bars.forEach(wrap => {
+        let remaining = parseInt(wrap.dataset.remaining, 10);
+        if (isNaN(remaining)) return;
+
+        remaining = Math.max(0, remaining - 1);
+        wrap.dataset.remaining = remaining;
+
+        const countdownEl = wrap.querySelector('.countdown-text');
+        const fillEl = wrap.querySelector('.dispatch-fill');
+
+        if (countdownEl) countdownEl.textContent = remaining + 's';
+        if (fillEl) {
+          const pct = ((DISPATCH_TOTAL - remaining) / DISPATCH_TOTAL) * 100;
+          fillEl.style.width = Math.min(100, pct) + '%';
+        }
+
+        if (remaining <= 0) {
+          // Refresh data to show HANDLING status
+          clearInterval(countdownInterval);
+          loadData();
+        }
+      });
+    }, 1000);
+  }
+
+  // ============================================================
+  // RESOLVE
+  // ============================================================
+  async function resolve(id) {
+    await fetch('/api/incidents/resolve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id })
+    });
+    loadData();
+  }
+
+  // ============================================================
+  // AGENCIES
+  // ============================================================
+  async function loadAgencyStats() {
+    const res = await fetch('/api/agencies/stats');
+    agencyCache = await res.json();
+
+    const typeMap = {
+      "Medical Emergency": "medical",
+      "Fire Incident": "fire",
+      "Social Riot": "police",
+      "Natural Disaster": "disaster"
+    };
+
+    let html = '';
+    for (let key in agencyCache) {
+      const ag = agencyCache[key];
+      const cls = typeMap[key] || 'police';
+      html += `
+        <div class="agency-card">
+          <div class="agency-card-top ${cls}"></div>
+          <div class="agency-card-body">
+            <div class="agency-name">${key}</div>
+            <div class="agency-stat-row">
+              <span class="asr-key">Units</span>
+              <span class="asr-val">${ag.active} / ${ag.units} Active</span>
+            </div>
+            <div class="agency-stat-row">
+              <span class="asr-key">Performance</span>
+              <span class="asr-val green">${ag.performance}</span>
+            </div>
+            <div class="agency-stat-row">
+              <span class="asr-key">Contact</span>
+              <span class="asr-val mono" style="font-size:11px">${ag.phone}</span>
+            </div>
+            <div class="agency-stat-row">
+              <span class="asr-key">Staff</span>
+              <span class="asr-key">
+                <span class="staff-link" onclick="openStaff('${key}')">
+                  ${ag.staff_count} Personel →
+                </span>
+              </span>
+            </div>
+            <div class="agency-db-info">${ag.db}</div>
+            ${ag.prisoners
+              ? `<div class="mt-12"><span class="staff-link" onclick="openPrisoners()">
+                   Lihat Database Tahanan →
+                 </span></div>`
+              : ''}
+          </div>
+        </div>`;
+    }
+    document.getElementById('agencyStats').innerHTML = html;
+  }
+
+  // ============================================================
+  // MODAL
+  // ============================================================
+  function openStaff(key) {
+    document.getElementById('modalTitle').textContent = 'Staff — ' + key;
+    document.getElementById('modalBody').innerHTML =
+      agencyCache[key].staff_list
+        .map((s, i) => `<div style="padding:6px 0; border-bottom:1px solid var(--border); color:var(--text2)">
+          <span style="color:var(--text3); margin-right:10px">${String(i+1).padStart(2,'0')}</span> ${s}
+        </div>`)
+        .join('');
+    document.getElementById('infoModal').classList.add('open');
+  }
+
+  function openPrisoners() {
+    const prs = agencyCache['Social Riot'].prisoners;
+    document.getElementById('modalTitle').textContent = 'Criminal Database';
+    document.getElementById('modalBody').innerHTML = `
+      <table>
+        <thead><tr>
+          <td style="color:var(--accent);font-weight:700">Nama</td>
+          <td style="color:var(--accent);font-weight:700">Kasus</td>
+          <td style="color:var(--accent);font-weight:700">Durasi</td>
+        </tr></thead>
+        <tbody>
+          ${prs.map(p => `<tr>
+            <td>${p.name}</td>
+            <td style="color:var(--text2)">${p.case}</td>
+            <td style="color:var(--orange)">${p.dur}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    document.getElementById('infoModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('infoModal').classList.remove('open');
+  }
+
+  // Close modal on backdrop click
+  document.getElementById('infoModal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  loadData();
+  setInterval(loadData, 5000);
+</script>
+
+</body>
+</html>
